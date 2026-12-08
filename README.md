@@ -17,8 +17,8 @@ This is a standalone Next.js + Node app. You can clone it directly (once publish
 ### Clone and install
 
 ```bash
-git clone https://github.com/scalekit-developers/livekit-scalekit-voice-demo.git
-cd livekit-scalekit-voice-demo
+git clone https://github.com/scalekit-developers/livekit-scalekit-voice-agent.git
+cd livekit-scalekit-voice-agent
 
 npm install
 
@@ -39,7 +39,7 @@ Edit `.env.local` and fill in your actual keys (see [Environment Variables](#env
 - Create or verify a `googlecalendar` connection.
 - Authorize it using the same identifier you'll put in `TEST_IDENTIFIER`.
 - Confirm it shows as **Active**.
-- Copy `SCALEKIT_ENV_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` into `.env.local`.
+- Copy `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` into `.env.local`.
 
 ### Run both processes
 
@@ -177,7 +177,7 @@ From `.env.example` — copy to `.env.local` and fill in real values:
 
 | Variable | Used by | Purpose |
 |---|---|---|
-| `SCALEKIT_ENV_URL` | Next.js API routes, agent worker | Scalekit environment base URL |
+| `SCALEKIT_ENVIRONMENT_URL` | Next.js API routes, agent worker | Scalekit environment base URL |
 | `SCALEKIT_CLIENT_ID` | Next.js API routes, agent worker | Scalekit client credentials |
 | `SCALEKIT_CLIENT_SECRET` | Next.js API routes, agent worker | Scalekit client credentials (server-only, never sent to the browser) |
 | `TEST_IDENTIFIER` | `/api/livekit/start`, `/api/debug/tools`, agent worker (fallback) | Server-side default Scalekit identifier for local testing |
@@ -254,7 +254,7 @@ plan.md                            # Internal planning doc (gitignored, not part
 | Symptom | Likely Cause & Why |
 |---|---|
 | `npm run lint` fails or crashes on install | `eslint` was pinned to `^9.39.4` (down from the `^10.x` that a fresh `npm install` initially resolves) because `eslint-config-next`'s bundled `eslint-plugin-react` isn't yet compatible with ESLint 10's removed `context.getFilename()` API. If your `package.json` still resolves ESLint 10.x, re-pin it to `^9.39.4`. As of the current commit, `npm run lint` is clean. |
-| `dev:agent` can't find `SCALEKIT_ENV_URL` / `LIVEKIT_URL` etc. even though they're in `.env.local` | `npm run dev:agent` runs `tsx watch --env-file=.env.local agent/src/agent.ts dev` — the `--env-file` flag is required because this is a plain Node process, not a Next.js dev server. Next.js loads `.env.local` automatically; a standalone `tsx` process does not, unless told to. |
+| `dev:agent` can't find `SCALEKIT_ENVIRONMENT_URL` / `LIVEKIT_URL` etc. even though they're in `.env.local` | `npm run dev:agent` runs `tsx watch --env-file=.env.local agent/src/agent.ts dev` — the `--env-file` flag is required because this is a plain Node process, not a Next.js dev server. Next.js loads `.env.local` automatically; a standalone `tsx` process does not, unless told to. |
 | Agent never joins the room after dispatch | `agentName` in `ServerOptions` (`agent/src/agent.ts`) must exactly match the name passed to `AgentDispatchClient.createDispatch(...)` (`app/api/livekit/start/route.ts`) — both are `'scalekit-voice-agent'` currently. Also confirm the agent worker process (`npm run dev:agent`) is actually running. |
 | `/api/livekit/start` returns 500 "Missing LIVEKIT_URL..." | Fill `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` in `.env.local` from your LiveKit Cloud project's Settings → Keys, then restart `npm run dev`. |
 | `/api/debug/tools` errors or returns an empty tool list | `SCALEKIT_*` env vars missing, or `TEST_IDENTIFIER` doesn't match an **Active** connection in the Scalekit AgentKit dashboard. |

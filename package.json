@@ -16,7 +16,7 @@
   "dependencies": {
     "@livekit/agents": "^1.4.11",
     "@livekit/components-react": "^2.9.21",
-    "@scalekit-sdk/node": "^2.6.3",
+    "@scalekit-sdk/node": "^2.24.0",
     "livekit-client": "^2.20.0",
     "livekit-server-sdk": "^2.16.0",
     "next": "^16.2.10",
@@ -34,5 +34,8 @@
     "tailwindcss": "^4.3.2",
     "tsx": "^4.22.5",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "sharp": "0.35.6"
   }
 }
