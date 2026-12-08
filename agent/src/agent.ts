@@ -20,13 +20,13 @@ let scalekitClient: ScalekitClient | null = null;
 
 function getScalekit(): ScalekitClient {
   if (!scalekitClient) {
-    const envUrl = process.env.SCALEKIT_ENV_URL;
+    const envUrl = process.env.SCALEKIT_ENVIRONMENT_URL;
     const clientId = process.env.SCALEKIT_CLIENT_ID;
     const clientSecret = process.env.SCALEKIT_CLIENT_SECRET;
 
     if (!envUrl || !clientId || !clientSecret) {
       throw new Error(
-        'Missing SCALEKIT_ENV_URL, SCALEKIT_CLIENT_ID or SCALEKIT_CLIENT_SECRET. ' +
+        'Missing SCALEKIT_ENVIRONMENT_URL, SCALEKIT_CLIENT_ID or SCALEKIT_CLIENT_SECRET. ' +
           'Set them in .env.local (server-side only).'
       );
     }
@@ -55,7 +55,7 @@ const entry = async (ctx: JobContext): Promise<void> => {
     `[scalekit-voice-agent] job=${ctx.job.id} room=${ctx.room.name} identifier=${identifier}`
   );
 
-  // Direct executeTool bridge (no MCP): call the Scalekit AgentKit tool on behalf
+  // Direct executeTool bridge (no MCP): call the Scalekit tool on behalf
   // of the connected account identified above. Call shape mirrors the vapi demo's
   // webhook route, which is the source of truth for this call in this codebase.
   const googlecalendar_list_events = llm.tool({

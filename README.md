@@ -1,6 +1,6 @@
 # LiveKit + Scalekit Voice + Tools Demo
 
-A focused prototype showing how to combine **LiveKit Agents** (real-time voice AI) with **Scalekit AgentKit** (per-user authenticated tool calling).
+A focused prototype showing how to combine **LiveKit Agents** (real-time voice AI) with **Scalekit** (per-user authenticated tool calling).
 
 **Goal of this project**: let a voice agent speak naturally and then securely perform real actions (e.g. list Google Calendar events) on behalf of an authenticated user — without ever exposing raw OAuth tokens to the LLM or the voice platform.
 
@@ -17,8 +17,8 @@ This is a standalone Next.js + Node app. You can clone it directly (once publish
 ### Clone and install
 
 ```bash
-git clone https://github.com/scalekit-developers/livekit-scalekit-voice-demo.git
-cd livekit-scalekit-voice-demo
+git clone https://github.com/scalekit-developers/livekit-scalekit-voice-agent.git
+cd livekit-scalekit-voice-agent
 
 npm install
 
@@ -39,7 +39,7 @@ Edit `.env.local` and fill in your actual keys (see [Environment Variables](#env
 - Create or verify a `googlecalendar` connection.
 - Authorize it using the same identifier you'll put in `TEST_IDENTIFIER`.
 - Confirm it shows as **Active**.
-- Copy `SCALEKIT_ENV_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` into `.env.local`.
+- Copy `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` into `.env.local`.
 
 ### Run both processes
 
@@ -76,7 +76,7 @@ Two hard problems appear immediately:
 1. **Authentication & Authorization** — the voice agent must act as a specific user. You cannot give the LLM long-lived tokens. You need short-lived, scoped, auditable access tied to a real human identity.
 2. **Tool surface for voice** — the agent needs to know what actions are possible and how to call them. The actions must be reliable, well-described, and return speakable results.
 
-Scalekit AgentKit solves the first problem by providing:
+Scalekit solves the first problem by providing:
 - OAuth connection management per user (`identifier`)
 - A clean `executeTool({ connector, toolName, toolInput, identifier })` surface
 - Tool discovery via `listScopedTools` / `listAvailableTools`
@@ -107,7 +107,7 @@ LiveKit Cloud (dispatches job with metadata)
 agent worker          ← only place that builds a ScalekitClient / calls executeTool
    │  identifier = JSON.parse(ctx.job.metadata).scalekitConnectionId
    ▼
-Scalekit AgentKit (executeTool as that identifier)
+Scalekit (executeTool as that identifier)
 ```
 
 ## High-Level Architecture & Data Flow
@@ -143,7 +143,7 @@ User speaks: "What's on my calendar today?"
    │
    │ 11. LLM decides to call googlecalendar_list_events
    ▼
-Scalekit AgentKit
+Scalekit
    │
    │ 12. scalekit.actions.executeTool({ connector: "googlecalendar", identifier,
    │        toolName: "googlecalendar_list_events", toolInput: { calendar_id } })
@@ -177,7 +177,7 @@ From `.env.example` — copy to `.env.local` and fill in real values:
 
 | Variable | Used by | Purpose |
 |---|---|---|
-| `SCALEKIT_ENV_URL` | Next.js API routes, agent worker | Scalekit environment base URL |
+| `SCALEKIT_ENVIRONMENT_URL` | Next.js API routes, agent worker | Scalekit environment base URL |
 | `SCALEKIT_CLIENT_ID` | Next.js API routes, agent worker | Scalekit client credentials |
 | `SCALEKIT_CLIENT_SECRET` | Next.js API routes, agent worker | Scalekit client credentials (server-only, never sent to the browser) |
 | `TEST_IDENTIFIER` | `/api/livekit/start`, `/api/debug/tools`, agent worker (fallback) | Server-side default Scalekit identifier for local testing |
@@ -254,10 +254,10 @@ plan.md                            # Internal planning doc (gitignored, not part
 | Symptom | Likely Cause & Why |
 |---|---|
 | `npm run lint` fails or crashes on install | `eslint` was pinned to `^9.39.4` (down from the `^10.x` that a fresh `npm install` initially resolves) because `eslint-config-next`'s bundled `eslint-plugin-react` isn't yet compatible with ESLint 10's removed `context.getFilename()` API. If your `package.json` still resolves ESLint 10.x, re-pin it to `^9.39.4`. As of the current commit, `npm run lint` is clean. |
-| `dev:agent` can't find `SCALEKIT_ENV_URL` / `LIVEKIT_URL` etc. even though they're in `.env.local` | `npm run dev:agent` runs `tsx watch --env-file=.env.local agent/src/agent.ts dev` — the `--env-file` flag is required because this is a plain Node process, not a Next.js dev server. Next.js loads `.env.local` automatically; a standalone `tsx` process does not, unless told to. |
+| `dev:agent` can't find `SCALEKIT_ENVIRONMENT_URL` / `LIVEKIT_URL` etc. even though they're in `.env.local` | `npm run dev:agent` runs `tsx watch --env-file=.env.local agent/src/agent.ts dev` — the `--env-file` flag is required because this is a plain Node process, not a Next.js dev server. Next.js loads `.env.local` automatically; a standalone `tsx` process does not, unless told to. |
 | Agent never joins the room after dispatch | `agentName` in `ServerOptions` (`agent/src/agent.ts`) must exactly match the name passed to `AgentDispatchClient.createDispatch(...)` (`app/api/livekit/start/route.ts`) — both are `'scalekit-voice-agent'` currently. Also confirm the agent worker process (`npm run dev:agent`) is actually running. |
 | `/api/livekit/start` returns 500 "Missing LIVEKIT_URL..." | Fill `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` in `.env.local` from your LiveKit Cloud project's Settings → Keys, then restart `npm run dev`. |
-| `/api/debug/tools` errors or returns an empty tool list | `SCALEKIT_*` env vars missing, or `TEST_IDENTIFIER` doesn't match an **Active** connection in the Scalekit AgentKit dashboard. |
+| `/api/debug/tools` errors or returns an empty tool list | `SCALEKIT_*` env vars missing, or `TEST_IDENTIFIER` doesn't match an **Active** connection in the Scalekit dashboard. |
 | `.env.example` has an unused `NEXT_PUBLIC_APP_URL` | Harmless leftover from the file's original scaffold. Only the eight vars in [Environment Variables](#environment-variables) above are actually read by this project's code. |
 | Agent speaks nothing, or a generic error, after asking about the calendar | Most likely `TEST_IDENTIFIER` / the dispatched `scalekitConnectionId` doesn't have an Active Google Calendar connection in Scalekit. Check `/api/debug/tools` for the identifier first. |
 

@@ -92,7 +92,7 @@ export async function GET() {
       {
         error: message,
         identifier,
-        hint: 'Set SCALEKIT_* env vars. Make sure TEST_IDENTIFIER matches an ACTIVE connection in the Scalekit AgentKit dashboard. Visit /api/debug/tools after starting the server.',
+        hint: 'Set SCALEKIT_* env vars. Make sure TEST_IDENTIFIER matches an ACTIVE connection in the Scalekit dashboard. Visit /api/debug/tools after starting the server.',
       },
       { status: 500 }
     );

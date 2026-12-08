@@ -110,7 +110,7 @@ export default function LiveKitScalekitDemo() {
           <div>• Make sure <code>LIVEKIT_URL</code>, <code>LIVEKIT_API_KEY</code>, and <code>LIVEKIT_API_SECRET</code> are set (from your LiveKit Cloud project) in <code>.env.local</code>.</div>
           <div>• Make sure the voice agent worker is running (<code>npm run dev:agent</code>) so it can join the room after dispatch.</div>
           <div>• <code>NEXT_PUBLIC_TEST_SCALEKIT_CONNECTION_ID</code> tells Scalekit which user&apos;s connections to use — it must match an active connection&apos;s identifier.</div>
-          <div>• Tool names must match tools the voice agent registers and tools available in Scalekit AgentKit.</div>
+          <div>• Tool names must match tools the voice agent registers and tools available in Scalekit.</div>
           <div>• Watch the browser console and the Next.js server logs for connection errors.</div>
         </div>
 
