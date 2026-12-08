@@ -55,7 +55,7 @@ const entry = async (ctx: JobContext): Promise<void> => {
     `[scalekit-voice-agent] job=${ctx.job.id} room=${ctx.room.name} identifier=${identifier}`
   );
 
-  // Direct executeTool bridge (no MCP): call the Scalekit AgentKit tool on behalf
+  // Direct executeTool bridge (no MCP): call the Scalekit tool on behalf
   // of the connected account identified above. Call shape mirrors the vapi demo's
   // webhook route, which is the source of truth for this call in this codebase.
   const googlecalendar_list_events = llm.tool({

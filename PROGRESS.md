@@ -1,6 +1,6 @@
 # LiveKit + Scalekit Integration Progress Tracker
 
-**Goal**: integrate LiveKit Agents (real-time voice AI) with Scalekit AgentKit (secure, per-user authenticated tool calling to third-party services like Google Calendar) without exposing raw OAuth tokens to the LLM or the voice platform.
+**Goal**: integrate LiveKit Agents (real-time voice AI) with Scalekit (secure, per-user authenticated tool calling to third-party services like Google Calendar) without exposing raw OAuth tokens to the LLM or the voice platform.
 
 **Core value**: voice that can securely act on behalf of authenticated users, using Scalekit's connection management + tool execution, on top of LiveKit's open agent framework.
 
